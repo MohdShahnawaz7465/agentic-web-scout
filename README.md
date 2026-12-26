@@ -4,6 +4,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python)](https://python.org)
 [![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic)](https://pydantic.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![Live Skill on Agensi.io](https://img.shields.io/badge/Agensi.io-Live_Agent_Skill-2EC482?style=flat-square)](https://www.agensi.io/skills/agentic-web-scout)
 
 An asynchronous, production-grade autonomous agent and web intelligence engine built with **FastAPI**, **asyncio**, and **Pydantic v2**. Designed to plan multi-step web crawls, bypass anti-scraping noise, extract structured entities (pricing, contacts, domain keywords), and output clean JSON for downstream LLM reasoning.
 
@@ -16,6 +17,16 @@ An asynchronous, production-grade autonomous agent and web intelligence engine b
 - **Pydantic v2 Validation**: Strict typing and request/response serialization with built-in URL validation.
 - **Automated Entity Synthesis**: Intelligent extraction of pricing models, email contacts, and semantic domain keywords.
 - **Production-Ready Architecture**: Clean modular layout (`core/`, `api/`, `schemas/`, `services/`), Docker support, and automatic interactive Swagger/OpenAPI docs.
+
+---
+
+## 🧩 Use as an AI Agent Skill (Agensi.io)
+
+Agentic Web Scout is also published as a free, security-reviewed **`SKILL.md`** package on **[Agensi.io](https://www.agensi.io/skills/agentic-web-scout)** — compatible with Claude Code, Cursor, Codex CLI, Gemini CLI, and other `SKILL.md` agents.
+
+- **Zero API-key setup**: Connects directly with Agensi's built-in **Firecrawl** (site mapping) and **ScrapeGraphAI** (structured web search & extraction) tools.
+- **Grounded output**: Bounded multi-step crawl protocol returning source-cited pricing tiers, public contact emails, key features, and a strict JSON Schema (`references/output_schema.json`).
+- **Live Listing**: [agensi.io/skills/agentic-web-scout](https://www.agensi.io/skills/agentic-web-scout) · **Creator Profile**: [agensi.io/creators/mohd-shahnawaz](https://www.agensi.io/creators/mohd-shahnawaz)
 
 ---
 
