@@ -4,9 +4,12 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python)](https://python.org)
 [![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic)](https://pydantic.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://agentic-web-scout.vercel.app)
 [![Live Skill on Agensi.io](https://img.shields.io/badge/Agensi.io-Live_Agent_Skill-2EC482?style=flat-square)](https://www.agensi.io/skills/agentic-web-scout)
 
 An asynchronous, production-grade autonomous agent and web intelligence engine built with **FastAPI**, **asyncio**, and **Pydantic v2**. Designed to plan multi-step web crawls, bypass anti-scraping noise, extract structured entities (pricing, contacts, domain keywords), and output clean JSON for downstream LLM reasoning.
+
+**Live Interactive Demo:** [agentic-web-scout.vercel.app](https://agentic-web-scout.vercel.app) · **API Docs:** [/docs](https://agentic-web-scout.vercel.app/docs) · **Agensi Skill:** [agensi.io/skills/agentic-web-scout](https://www.agensi.io/skills/agentic-web-scout)
 
 ---
 
