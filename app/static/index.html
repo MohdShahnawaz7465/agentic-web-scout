@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic Web Scout — Live Demo</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-2: #F4F3EE;
+      --ink: #141413;
+      --ink-2: #52524D;
+      --muted: #7C7B74;
+      --line: #E4E3DD;
+      --line-strong: #CECDC5;
+      --accent: #059669;
+      --accent-soft: #ECFDF5;
+      --accent-bd: #A7F3D0;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 56px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; border-bottom: 1px solid var(--line); gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .brand-dot {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--ink);
+      display: grid; place-items: center; position: relative;
+    }
+    .brand-dot::after {
+      content: ""; width: 10px; height: 10px; border-radius: 50%;
+      border: 2px solid var(--accent); box-shadow: 0 0 0 2px #141413 inset;
+    }
+    .brand span.ver {
+      font-family: var(--mono); font-size: 11px; font-weight: 500;
+      color: var(--muted); background: var(--surface-2); padding: 2px 7px; border-radius: 99px;
+      border: 1px solid var(--line);
+    }
+    nav { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    nav a {
+      font-size: 13.5px; color: var(--ink-2); text-decoration: none; font-weight: 500;
+    }
+    nav a:hover { color: var(--ink); }
+    nav a.pill {
+      background: var(--surface); border: 1px solid var(--line-strong);
+      padding: 6px 12px; border-radius: 8px; color: var(--ink);
+    }
+    nav a.pill:hover { background: var(--surface-2); }
+
+    .hero { padding: 30px 0 24px; }
+    .hero h1 {
+      margin: 0 0 8px; font-size: clamp(26px, 3.6vw, 34px);
+      font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2;
+    }
+    .hero p { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 660px; }
+
+    .grid {
+      display: grid; grid-template-columns: 380px 1fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 20px;
+    }
+    label {
+      display: block; font-size: 12px; font-family: var(--mono); text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; font-weight: 600;
+    }
+    input[type="text"], textarea {
+      width: 100%; border: 1px solid var(--line-strong); border-radius: 8px;
+      background: #FCFBF9; color: var(--ink); padding: 10px 12px; font-size: 14px;
+      font-family: var(--sans); outline: none; transition: border-color 0.15s;
+    }
+    textarea { font-family: var(--mono); font-size: 13px; resize: vertical; min-height: 92px; }
+    input[type="text"]:focus, textarea:focus { border-color: var(--ink); background: #fff; }
+    .field { margin-bottom: 16px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
+      border-radius: 99px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+      font-family: var(--sans); transition: all 0.12s;
+    }
+    .chip:hover { border-color: var(--line-strong); color: var(--ink); background: #EAE9E2; }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 9px; background: var(--ink); color: #fff;
+      padding: 12px 16px; font-size: 14.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none;
+    }
+    .btn-primary.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .note {
+      margin: 14px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45;
+      border-top: 1px solid var(--line); padding-top: 12px;
+    }
+    .err {
+      margin-top: 12px; background: var(--danger-soft); color: var(--danger);
+      border: 1px solid #FECACA; border-radius: 8px; padding: 10px 12px; font-size: 13px; display: none;
+    }
+
+    /* Output panel */
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 560px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+    }
+    .metric .k { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .v { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .status-ok { color: var(--accent); }
+    .status-warn { color: #B45309; }
+
+    .tabs-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); margin-bottom: 16px; gap: 10px; flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 4px; }
+    .tab {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 8px 12px; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+    .actions { display: flex; gap: 6px; padding-bottom: 6px; }
+    .btn-sm {
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+      border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--surface-2); }
+
+    .empty {
+      padding: 40px 20px; text-align: center; color: var(--muted);
+    }
+    .empty .flow {
+      display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center;
+      font-family: var(--mono); font-size: 12px; margin-bottom: 14px; color: var(--ink-2);
+    }
+    .empty .flow span {
+      background: var(--surface-2); border: 1px solid var(--line); padding: 5px 10px; border-radius: 7px;
+    }
+
+    .site-block {
+      border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #FCFBF9;
+    }
+    .site-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+    .site-title { font-weight: 700; font-size: 15.5px; margin: 0; }
+    .site-url { font-family: var(--mono); font-size: 12px; color: var(--accent); text-decoration: none; word-break: break-all; }
+    .site-url:hover { text-decoration: underline; }
+    .snippet { font-size: 13.5px; color: var(--ink-2); margin: 8px 0 12px; }
+
+    .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+    @media (max-width: 600px) { .kv-grid { grid-template-columns: 1fr; } }
+    .kv-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+    .kv-box h4 {
+      margin: 0 0 6px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      font-family: var(--mono); font-size: 11.5px; background: var(--surface-2);
+      border: 1px solid var(--line); color: var(--ink); padding: 2px 8px; border-radius: 6px;
+    }
+    .tag.em { background: var(--accent-soft); border-color: var(--accent-bd); color: #065F46; }
+    .link-list { margin: 0; padding-left: 16px; font-family: var(--mono); font-size: 12px; }
+    .link-list li { margin-bottom: 3px; word-break: break-all; }
+    .link-list a { color: var(--ink-2); text-decoration: none; }
+    .link-list a:hover { color: var(--ink); text-decoration: underline; }
+    .none { font-size: 12.5px; color: var(--muted); font-style: italic; }
+
+    .step {
+      display: grid; grid-template-columns: 32px 1fr; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--line);
+    }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2);
+      border: 1px solid var(--line-strong); display: grid; place-items: center;
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+    }
+    .step-action { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 600; }
+    .step-action.err-a { color: var(--danger); }
+    .step-target { font-family: var(--mono); font-size: 11.5px; color: var(--muted); word-break: break-all; }
+    .step-obs { font-size: 13.5px; color: var(--ink-2); margin-top: 3px; }
+
+    pre.json-view {
+      margin: 0; background: #141413; color: #EAE9E4; border-radius: 9px;
+      padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+      max-height: 500px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <span>Agentic Web Scout</span>
+        <span class="ver">v0.1.0</span>
+      </div>
+      <nav>
+        <a href="/docs" target="_blank" rel="noreferrer">API Docs (/docs)</a>
+        <a href="https://www.agensi.io/skills/agentic-web-scout" target="_blank" rel="noreferrer">Agensi Skill</a>
+        <a class="pill" href="https://github.com/MohdShahnawaz7465/agentic-web-scout" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Live web extraction &amp; structured JSON demo.</h1>
+      <p>Enter 1–5 public URLs and an extraction goal. The FastAPI engine scrapes each page asynchronously, captures contact links &amp; pricing mentions, ranks domain keywords, and returns a full step trace plus clean JSON.</p>
+    </section>
+
+    <main class="grid">
+      <section class="card">
+        <form id="scoutForm">
+          <div class="field">
+            <label for="goal">Extraction Goal</label>
+            <input id="goal" type="text" required value="Extract pricing mentions, public contact emails, and core keywords" />
+            <div class="chips">
+              <button type="button" class="chip" data-goal="Extract pricing mentions, public contact emails, and core keywords">Pricing &amp; contacts</button>
+              <button type="button" class="chip" data-goal="Summarize the product and discover documentation/pricing links">Product &amp; links</button>
+              <button type="button" class="chip" data-goal="Extract top technical and domain keywords">Tech keywords</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="urls">Target URLs (max 5, one per line)</label>
+            <textarea id="urls" required placeholder="https://example.com">https://example.com</textarea>
+            <div class="chips">
+              <button type="button" class="chip" data-url="https://example.com">example.com</button>
+              <button type="button" class="chip" data-url="https://fastapi.tiangolo.com">fastapi.tiangolo.com</button>
+              <button type="button" class="chip" data-url="https://www.python.org">python.org</button>
+            </div>
+          </div>
+
+          <button id="runBtn" type="submit" class="btn-primary">
+            <span class="spinner"></span>
+            <span id="runLabel">Run Web Scout</span>
+          </button>
+
+          <div id="errBox" class="err"></div>
+        </form>
+
+        <p class="note">
+          Calls live <code>POST /api/v1/agent/run</code> in deterministic mode (no paid LLM key required). Non-HTTP schemes and private/localhost IPs are blocked via SSRF validation.
+        </p>
+      </section>
+
+      <section class="card" id="outputCard">
+        <div id="emptyState" class="empty">
+          <div class="flow">
+            <span>1. SSRF check</span> →
+            <span>2. Async fetch</span> →
+            <span>3. Entity synthesis</span> →
+            <span>4. Clean JSON</span>
+          </div>
+          <p style="margin:0; font-size:14px;">Click <strong>Run Web Scout</strong> to run a live extraction and inspect the step trace, extracted entities, and downloadable JSON.</p>
+        </div>
+
+        <div id="resultState" class="hidden">
+          <div class="metrics">
+            <div class="metric"><div class="k">Status</div><div class="v" id="mStatus">—</div></div>
+            <div class="metric"><div class="k">Sources</div><div class="v" id="mSources">0</div></div>
+            <div class="metric"><div class="k">Latency</div><div class="v" id="mTime">0s</div></div>
+            <div class="metric"><div class="k">Emails / Prices</div><div class="v" id="mCounts">0 / 0</div></div>
+          </div>
+
+          <div class="tabs-bar">
+            <div class="tabs">
+              <button type="button" class="tab active" data-tab="structured">Structured View</button>
+              <button type="button" class="tab" data-tab="trace">Execution Trace</button>
+              <button type="button" class="tab" data-tab="json">Raw JSON</button>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn-sm" id="copyBtn">Copy JSON</button>
+              <button type="button" class="btn-sm" id="dlBtn">Download .json</button>
+            </div>
+          </div>
+
+          <div id="pane-structured"></div>
+          <div id="pane-trace" class="hidden"></div>
+          <div id="pane-json" class="hidden"><pre class="json-view" id="jsonPre"></pre></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let lastData = null;
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    const safeHref = (u) => {
+      try {
+        const parsed = new URL(u);
+        return (parsed.protocol === "http:" || parsed.protocol === "https:") ? parsed.href : "#";
+      } catch {
+        return "#";
+      }
+    };
+
+    document.querySelectorAll("[data-goal]").forEach((btn) => {
+      btn.addEventListener("click", () => { document.getElementById("goal").value = btn.dataset.goal; });
+    });
+    document.querySelectorAll("[data-url]").forEach((btn) => {
+      btn.addEventListener("click", () => { document.getElementById("urls").value = btn.dataset.url; });
+    });
+
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        const key = t.dataset.tab;
+        ["structured", "trace", "json"].forEach((k) => {
+          document.getElementById("pane-" + k).classList.toggle("hidden", k !== key);
+        });
+      });
+    });
+
+    function showError(msg) {
+      const box = document.getElementById("errBox");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+    function clearError() {
+      document.getElementById("errBox").style.display = "none";
+    }
+
+    function renderResults(data) {
+      lastData = data;
+      document.getElementById("emptyState").classList.add("hidden");
+      document.getElementById("resultState").classList.remove("hidden");
+
+      const out = data.structured_output || {};
+      const results = out.results || [];
+      let totalEmails = 0, totalPrices = 0;
+      results.forEach((r) => {
+        totalEmails += (r.entities?.emails_found || []).length;
+        totalPrices += (r.entities?.price_points || []).length;
+      });
+
+      const statusEl = document.getElementById("mStatus");
+      statusEl.textContent = data.status === "completed" ? "Completed" : "Partial";
+      statusEl.className = "v " + (data.status === "completed" ? "status-ok" : "status-warn");
+      document.getElementById("mSources").textContent = out.sources_analyzed_count ?? results.length;
+      document.getElementById("mTime").textContent = (data.execution_time_seconds ?? 0) + "s";
+      document.getElementById("mCounts").textContent = `${totalEmails} / ${totalPrices}`;
+
+      // Structured cards
+      const sPane = document.getElementById("pane-structured");
+      if (!results.length) {
+        sPane.innerHTML = `<div class="empty"><p style="margin:0;">No pages could be fetched. Open <strong>Execution Trace</strong> to see why each URL failed or was blocked.</p></div>`;
+      } else {
+        sPane.innerHTML = results.map((r) => {
+          const e = r.entities || {};
+          const emails = (e.emails_found || []).map((x) => `<span class="tag em">${esc(x)}</span>`).join("") || `<span class="none">None found on page</span>`;
+          const prices = (e.price_points || []).map((x) => `<span class="tag em">${esc(x)}</span>`).join("") || `<span class="none">None found on page</span>`;
+          const topics = (e.key_topics || []).map((x) => `<span class="tag">${esc(x)}</span>`).join("") || `<span class="none">None extracted</span>`;
+          const links = (r.high_signal_links || []).map((l) => `<li><a href="${esc(safeHref(l))}" target="_blank" rel="noreferrer">${esc(l)}</a></li>`).join("");
+          return `
+            <div class="site-block">
+              <div class="site-head">
+                <h3 class="site-title">${esc(r.page_title || "Untitled Page")}</h3>
+                <a class="site-url" href="${esc(safeHref(r.source_url))}" target="_blank" rel="noreferrer">${esc(r.source_url)} ↗</a>
+              </div>
+              <p class="snippet">${esc(r.summary_snippet || "")}</p>
+              <div class="kv-grid">
+                <div class="kv-box"><h4>Public Emails</h4><div class="tags">${emails}</div></div>
+                <div class="kv-box"><h4>Price Mentions</h4><div class="tags">${prices}</div></div>
+              </div>
+              <div class="kv-box" style="margin-top:12px;">
+                <h4>Top Domain Keywords</h4>
+                <div class="tags">${topics}</div>
+              </div>
+              ${links ? `<div class="kv-box" style="margin-top:12px;"><h4>Discovered High-Signal Links</h4><ul class="link-list">${links}</ul></div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Execution trace
+      const tPane = document.getElementById("pane-trace");
+      tPane.innerHTML = (data.steps || []).map((s) => `
+        <div class="step">
+          <div class="step-num">${esc(s.step_number)}</div>
+          <div>
+            <div class="step-action ${s.action === "tool_error" ? "err-a" : ""}">${esc(s.action)}</div>
+            <div class="step-target">${esc(s.target)}</div>
+            <div class="step-obs">${esc(s.observation)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      // Raw JSON
+      document.getElementById("jsonPre").textContent = JSON.stringify(data, null, 2);
+    }
+
+    document.getElementById("scoutForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      clearError();
+      const goal = document.getElementById("goal").value.trim();
+      const rawUrls = document.getElementById("urls").value
+        .split(/\r?\n|,/)
+        .map((u) => u.trim())
+        .filter(Boolean);
+
+      if (!rawUrls.length) return showError("Enter at least one http:// or https:// URL.");
+      if (rawUrls.length > 5) return showError("Maximum 5 URLs allowed per run.");
+
+      const btn = document.getElementById("runBtn");
+      const label = document.getElementById("runLabel");
+      btn.disabled = true;
+      btn.classList.add("loading");
+      label.textContent = "Scouting...";
+
+      try {
+        const res = await fetch("/api/v1/agent/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ goal, target_urls: rawUrls }),
+        });
+        const body = await res.json();
+        if (!res.ok) {
+          throw new Error(body.detail ? JSON.stringify(body.detail) : `Request failed (HTTP ${res.status})`);
+        }
+        renderResults(body);
+      } catch (err) {
+        showError(err.message || "Could not run Web Scout.");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("loading");
+        label.textContent = "Run Web Scout";
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!lastData) return;
+      await navigator.clipboard.writeText(JSON.stringify(lastData, null, 2));
+      const b = document.getElementById("copyBtn");
+      b.textContent = "Copied!";
+      setTimeout(() => { b.textContent = "Copy JSON"; }, 1400);
+    });
+
+    document.getElementById("dlBtn").addEventListener("click", () => {
+      if (!lastData) return;
+      const blob = new Blob([JSON.stringify(lastData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "web-scout-result.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>

@@ -46,6 +46,16 @@ async def scrape_url(request: ScrapeRequest):
 @router.post("/agent/run", response_model=AgentRunResponse, tags=["Agentic Workflow"])
 async def run_agent(request: AgentRunRequest):
     """Executes a multi-step autonomous agent workflow over a set of target URLs."""
+    if not request.target_urls:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Provide at least 1 target URL.",
+        )
+    if len(request.target_urls) > 5:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Maximum 5 target URLs allowed per run.",
+        )
     try:
         return await agent_service.execute_plan(request)
     except Exception as exc:

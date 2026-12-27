@@ -1,17 +1,22 @@
-from fastapi import FastAPI
+import os
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse
+
 from app.api.routes import router
 from app.core.config import settings
+
+STATIC_INDEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "index.html")
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Production-grade asynchronous web agent and data extraction engine powered by FastAPI.",
+    description="Asynchronous web agent and structured data extraction engine powered by FastAPI.",
     docs_url="/docs",
     redoc_url="/redoc",
 )
 
-# Enable CORS for local dashboards and frontend integration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -23,10 +28,26 @@ app.add_middleware(
 app.include_router(router, prefix=settings.API_V1_PREFIX)
 
 
+def _read_demo_html() -> str:
+    with open(STATIC_INDEX, encoding="utf-8") as f:
+        return f.read()
+
+
+@app.get("/demo", response_class=HTMLResponse, include_in_schema=False)
+async def demo_ui():
+    return HTMLResponse(content=_read_demo_html())
+
+
 @app.get("/")
-async def root():
-    return {
-        "message": f"Welcome to {settings.PROJECT_NAME} v{settings.VERSION}",
-        "documentation": "/docs",
-        "health": f"{settings.API_V1_PREFIX}/health",
-    }
+async def root(request: Request):
+    accept = request.headers.get("accept", "")
+    if "text/html" in accept and "application/json" not in accept:
+        return HTMLResponse(content=_read_demo_html())
+    return JSONResponse(
+        {
+            "message": f"Welcome to {settings.PROJECT_NAME} v{settings.VERSION}",
+            "demo": "/demo",
+            "documentation": "/docs",
+            "health": f"{settings.API_V1_PREFIX}/health",
+        }
+    )

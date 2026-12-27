@@ -79,8 +79,14 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 The API will be live at:
+* **Interactive Live Web UI Demo**: [http://localhost:8000/demo](http://localhost:8000/demo) *(also served on `/` in browsers; JSON API clients still receive JSON)*
 * **Interactive Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
 * **ReDoc Documentation**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+
+## Security & Extraction Notes
+- **SSRF guard**: Blocks non-HTTP(S) schemes, `localhost`, `.local`, private, loopback, and link-local IP targets (including on redirects up to 3 hops).
+- **URL cap**: Up to 5 target URLs per `/api/v1/agent/run` request.
+- **Deterministic mode**: Extracts `mailto:` / footer / body emails, price mentions, high-signal links (`/pricing`, `/contact`, `/docs`, etc.), and stopword-filtered frequency-ranked keywords with no paid LLM key required.
 
 ---
 
