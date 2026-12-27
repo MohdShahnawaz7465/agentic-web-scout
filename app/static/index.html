@@ -425,7 +425,7 @@
       clearError();
       const goal = document.getElementById("goal").value.trim();
       const rawUrls = document.getElementById("urls").value
-        .split(/\r?\n|,/)
+        .split(/[\s,]+/)
         .map((u) => u.trim())
         .filter(Boolean);
 
@@ -446,7 +446,10 @@
         });
         const body = await res.json();
         if (!res.ok) {
-          throw new Error(body.detail ? JSON.stringify(body.detail) : `Request failed (HTTP ${res.status})`);
+          const msg = Array.isArray(body.detail)
+            ? body.detail.map((d) => d.msg + (d.input ? `: ${d.input}` : "")).join(" · ")
+            : (body.detail || `Request failed (HTTP ${res.status})`);
+          throw new Error(msg);
         }
         renderResults(body);
       } catch (err) {
