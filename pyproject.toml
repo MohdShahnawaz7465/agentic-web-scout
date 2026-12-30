@@ -1,0 +1,35 @@
+[project]
+name = "agentic-web-scout"
+version = "0.2.0"
+description = "Asynchronous web extraction and structured intelligence API built with FastAPI, asyncio, and Pydantic v2."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+
+[tool.vercel]
+entrypoint = "api/index.py:app"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+exclude = ["app/static", ".venv", "venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = true
+exclude = ["tests", "app/static"]
