@@ -1,157 +1,194 @@
-# Agentic Web Scout ⚡🕷️
+# Agentic Web Scout
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python)](https://python.org)
-[![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=flat-square&logo=pydantic)](https://pydantic.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://agentic-web-scout.vercel.app)
-[![Live Skill on Agensi.io](https://img.shields.io/badge/Agensi.io-Live_Agent_Skill-2EC482?style=flat-square)](https://www.agensi.io/skills/agentic-web-scout)
+**Asynchronous web extraction and deterministic structured intelligence API built with FastAPI, `asyncio`, and Pydantic v2.**
 
-An asynchronous, production-grade autonomous agent and web intelligence engine built with **FastAPI**, **asyncio**, and **Pydantic v2**. Designed to plan multi-step web crawls, bypass anti-scraping noise, extract structured entities (pricing, contacts, domain keywords), and output clean JSON for downstream LLM reasoning.
+[![CI](https://github.com/MohdShahnawaz7465/agentic-web-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/MohdShahnawaz7465/agentic-web-scout/actions/workflows/ci.yml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Pydantic v2](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel)](https://agentic-web-scout.vercel.app)
+[![Agensi Skill](https://img.shields.io/badge/Agensi.io-Agent_Skill-2EC482)](https://www.agensi.io/skills/agentic-web-scout)
 
-**Live Interactive Demo:** [agentic-web-scout.vercel.app](https://agentic-web-scout.vercel.app) · **API Docs:** [/docs](https://agentic-web-scout.vercel.app/docs) · **Agensi Skill:** [agensi.io/skills/agentic-web-scout](https://www.agensi.io/skills/agentic-web-scout)
-
----
-
-## 🌟 Key Features
-
-- **Asynchronous ReAct Agent Loop**: Executes goal-driven multi-step plans with explicit tool calls (`tool_call:async_scraper`), observations, and entity synthesis steps.
-- **Async High-Throughput Scraper**: Built with `httpx` and `BeautifulSoup4` for parallel non-blocking page crawling, HTML sanitization, and structured parsing.
-- **Pydantic v2 Validation**: Strict typing and request/response serialization with built-in URL validation.
-- **Automated Entity Synthesis**: Intelligent extraction of pricing models, email contacts, and semantic domain keywords.
-- **Production-Ready Architecture**: Clean modular layout (`core/`, `api/`, `schemas/`, `services/`), Docker support, and automatic interactive Swagger/OpenAPI docs.
+- **Live Web UI Demo:** https://agentic-web-scout.vercel.app
+- **Interactive Swagger Docs:** https://agentic-web-scout.vercel.app/docs
+- **Health Check:** https://agentic-web-scout.vercel.app/api/v1/health
+- **Published `SKILL.md`:** https://www.agensi.io/skills/agentic-web-scout
 
 ---
 
-## 🧩 Use as an AI Agent Skill (Agensi.io)
+## What It Does
 
-Agentic Web Scout is also published as a free, security-reviewed **`SKILL.md`** package on **[Agensi.io](https://www.agensi.io/skills/agentic-web-scout)** — compatible with Claude Code, Cursor, Codex CLI, Gemini CLI, and other `SKILL.md` agents.
+Agentic Web Scout fetches **1–5 public HTTP(S) URLs concurrently**, validates every host and redirect hop against SSRF rules, strips boilerplate HTML chrome, and returns deterministic, schema-validated JSON containing emails, pricing mentions, high-signal links, and ranked domain keywords—with **no paid LLM API key required**.
 
-- **Zero API-key setup**: Connects directly with Agensi's built-in **Firecrawl** (site mapping) and **ScrapeGraphAI** (structured web search & extraction) tools.
-- **Grounded output**: Bounded multi-step crawl protocol returning source-cited pricing tiers, public contact emails, key features, and a strict JSON Schema (`references/output_schema.json`).
-- **Live Listing**: [agensi.io/skills/agentic-web-scout](https://www.agensi.io/skills/agentic-web-scout) · **Creator Profile**: [agensi.io/creators/mohd-shahnawaz](https://www.agensi.io/creators/mohd-shahnawaz)
+- **Bounded parallel scraping:** `asyncio.Semaphore(MAX_SCRAPE_CONCURRENCY)` + `asyncio.gather` over a reused `httpx.AsyncClient` connection pool.
+- **Hardened SSRF & stream guards:** Non-blocking `loop.getaddrinfo()` checks across redirects (up to `MAX_REDIRECTS`), blocking non-HTTP(S) schemes, embedded credentials, `localhost`/`.local`, private/loopback/link-local (`169.254.169.254`), and IPv4-mapped IPv6 addresses, plus `Content-Type` filtering and a streaming `MAX_RESPONSE_BYTES` (2 MiB) cap.
+- **Deterministic entity extraction:** Captures `mailto:` links, footer/body emails, currency price mentions (`$`, `₹`, `€`, `£`), high-signal paths (`/pricing`, `/docs`, `/contact`, etc.), and stopword-filtered keyword frequencies.
+- **Optional schema projection:** `extract_schema` maps custom output field names onto extracted entities cleanly.
+- **Production hygiene:** Explicit CORS (`ALLOWED_ORIGINS`), security response headers, per-IP sliding-window rate limiting (`429` + `Retry-After`), structured logging, Pydantic v2 bounds, multi-stage non-root `Dockerfile`, and offline CI tests.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
+```mermaid
+flowchart LR
+  UI["Demo UI<br/>(app/static: index.html, styles.css, app.js)"] -->|"POST /api/v1/agent/run"| MW["FastAPI Middleware<br/>(CORS, Rate Limit, Security Headers)"]
+  MW --> AG["WebScoutAgent<br/>(asyncio.Semaphore + gather)"]
+  AG --> SC["AsyncWebScraper<br/>(Async DNS SSRF Guard + Stream Cap)"]
+  SC --> EXT["Deterministic Extractor<br/>(Emails, Prices, Links, Keywords, Schema)"]
+  EXT --> RES["Typed Pydantic v2 JSON Response<br/>+ Step Execution Trace"]
 ```
+
+> **Note on mode:** This service intentionally runs in **`deterministic`** mode (`mode: "deterministic"` in responses) using regex, HTML structure, and frequency-ranked extraction—no LLM API key is required or called by the FastAPI server. For LLM-driven tool workflows, use the companion **`SKILL.md`** package on [Agensi.io](https://www.agensi.io/skills/agentic-web-scout).
+
+---
+
+## Project Structure
+
+```text
 agentic-web-scout/
+├── api/
+│   └── index.py                # Vercel Python entrypoint
 ├── app/
-│   ├── api/
-│   │   └── routes.py         # REST endpoints (/agent/run, /scrape, /health)
+│   ├── api/routes.py           # /health, /extract, /agent/run endpoints
 │   ├── core/
-│   │   └── config.py         # Environment variables & Pydantic BaseSettings
-│   ├── schemas/
-│   │   └── models.py         # Request/Response schemas & Agent step structures
+│   │   ├── config.py           # Pydantic v2 BaseSettings & structured logging
+│   │   └── rate_limit.py       # Thread-safe sliding-window rate limiter
+│   ├── schemas/models.py       # Typed request/response models with strict bounds
 │   ├── services/
-│   │   ├── agent.py          # Autonomous WebScoutAgent ReAct execution engine
-│   │   └── scraper.py        # Asynchronous non-blocking web crawler
-│   ├── __init__.py
-│   └── main.py               # FastAPI application factory & CORS configuration
+│   │   ├── agent.py            # Bounded parallel WebScoutAgent + schema projection
+│   │   └── scraper.py          # Async SSRF-guarded streaming HTML scraper
+│   ├── static/
+│   │   ├── index.html          # Semantic demo UI, SEO/OG tags, SVG favicon, ARIA
+│   │   ├── styles.css          # Warm minimalist theme
+│   │   └── app.js              # Form validation, trace/JSON views, clipboard fallback
+│   └── main.py                 # FastAPI app, lifespan cleanup, middleware
 ├── tests/
-│   └── test_api.py           # Pytest test suites
-├── Dockerfile                # Multi-stage production container setup
-├── requirements.txt          # Pinned dependencies
-└── README.md
+│   ├── test_api.py             # Offline endpoint, CORS, SSRF, and 429 tests
+│   ├── test_scraper.py         # SSRF matrix, redirect, Content-Type, byte-cap tests
+│   └── test_agent.py           # Parallel concurrency, schema projection, partial-failure tests
+├── .github/workflows/ci.yml    # Ruff + pytest (with coverage) + JS check + pip-audit
+├── Dockerfile                  # Multi-stage non-root build with HEALTHCHECK
+├── .dockerignore
+├── .env.example
+├── pyproject.toml              # Ruff, pytest, mypy & Vercel entrypoint config
+├── requirements.txt            # Runtime dependencies only
+├── requirements-dev.txt        # Test, lint, type-check & audit tools
+├── vercel.json
+└── LICENSE                     # MIT License
 ```
 
 ---
 
-## 🚀 Quickstart
+## API Reference
 
-### 1. Clone & Set Up Virtual Environment
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/health`, `/api/v1/health` | JSON health check (`status`, `app_name`, `version`, `mode`) |
+| `POST` | `/api/v1/extract` | Scrape a single public URL (`403` SSRF, `413` too large, `415` non-text, `422` validation, `502` upstream error) |
+| `POST` | `/api/v1/agent/run` | Concurrently extract 1–5 public URLs with step trace and optional `extract_schema` projection |
+| `GET` | `/demo` | Interactive browser demo (also served on `/` for `Accept: text/html`) |
+
+### Example Request (`POST /api/v1/agent/run`)
+
+```json
+{
+  "goal": "Extract pricing mentions and contact emails",
+  "target_urls": ["https://example.com"],
+  "extract_schema": {
+    "pricing": "list",
+    "contact": "list",
+    "keywords": "list"
+  }
+}
+```
+
+### Example Response
+
+```json
+{
+  "goal": "Extract pricing mentions and contact emails",
+  "status": "completed",
+  "mode": "deterministic",
+  "steps": [
+    {
+      "step_number": 1,
+      "action": "tool_call:async_scraper",
+      "target": "https://example.com/",
+      "observation": "Fetched HTTP 200 (1256 chars). Title: 'Example Domain'"
+    },
+    {
+      "step_number": 2,
+      "action": "agent_reasoning:entity_synthesis",
+      "target": "https://example.com/",
+      "observation": "Extracted 0 email(s), 0 price mention(s), 10 topic keyword(s) (10 markers total)."
+    }
+  ],
+  "structured_output": {
+    "query_goal": "Extract pricing mentions and contact emails",
+    "sources_analyzed_count": 1,
+    "results": [],
+    "status": "success"
+  },
+  "execution_time_seconds": 0.214,
+  "completed_at": "2026-12-30T00:00:00Z"
+}
+```
+
+---
+
+## Quickstart (Local)
 
 ```bash
 git clone https://github.com/MohdShahnawaz7465/agentic-web-scout.git
 cd agentic-web-scout
 
-python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-# Linux/macOS:
-source venv/bin/activate
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS / Linux:      source .venv/bin/activate
 
 pip install -r requirements.txt
-```
-
-### 2. Run the Development Server
-
-```bash
+cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-The API will be live at:
-* **Interactive Live Web UI Demo**: [http://localhost:8000/demo](http://localhost:8000/demo) *(also served on `/` in browsers; JSON API clients still receive JSON)*
-* **Interactive Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
-* **ReDoc Documentation**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+- Demo UI: http://localhost:8000/demo
+- Swagger UI: http://localhost:8000/docs
+- Health Check: http://localhost:8000/api/v1/health
 
-## Security & Extraction Notes
-- **SSRF guard**: Blocks non-HTTP(S) schemes, `localhost`, `.local`, private, loopback, and link-local IP targets (including on redirects up to 3 hops).
-- **URL cap**: Up to 5 target URLs per `/api/v1/agent/run` request.
-- **Deterministic mode**: Extracts `mailto:` / footer / body emails, price mentions, high-signal links (`/pricing`, `/contact`, `/docs`, etc.), and stopword-filtered frequency-ranked keywords with no paid LLM key required.
-
----
-
-## 📡 API Endpoints
-
-### Run Autonomous Agent
-`POST /api/v1/agent/run`
-
-Executes multi-step scraping, entity synthesis, and reasoning:
-
-```json
-{
-  "goal": "Extract pricing tiers and contact emails",
-  "target_urls": [
-    "https://example.com"
-  ],
-  "max_steps": 5
-}
-```
-
-**Response:**
-```json
-{
-  "goal": "Extract pricing tiers and contact emails",
-  "status": "completed",
-  "steps": [
-    {
-      "step_number": 1,
-      "action": "tool_call:async_scraper",
-      "target": "https://example.com",
-      "observation": "Successfully extracted 1256 chars. Title: 'Example Domain'"
-    },
-    {
-      "step_number": 2,
-      "action": "agent_reasoning:entity_synthesis",
-      "target": "https://example.com",
-      "observation": "Parsed 3 entity markers matching goal"
-    }
-  ],
-  "structured_output": {
-    "query_goal": "Extract pricing tiers and contact emails",
-    "sources_analyzed_count": 1,
-    "results": [ ... ],
-    "status": "success"
-  },
-  "execution_time_seconds": 0.342
-}
-```
-
----
-
-## 🐳 Docker Deployment
+## Docker
 
 ```bash
 docker build -t agentic-web-scout .
 docker run -p 8000:8000 agentic-web-scout
 ```
 
+Uses a multi-stage `python:3.12-slim` image running as non-root `appuser` with a built-in `/api/v1/health` `HEALTHCHECK`.
+
+## Testing & Linting
+
+```bash
+pip install -r requirements-dev.txt
+ruff check app api tests
+pytest -v --cov=app --cov-report=term-missing
+node --check app/static/app.js
+```
+
+All tests run 100% offline with mocked `httpx` transports—no internet access required.
+
 ---
 
-## 👨‍💻 Author
+## Known Limitations & Roadmap
 
-**Mohd Shahnawaz**
-* GitHub: [@MohdShahnawaz7465](https://github.com/MohdShahnawaz7465)
-* Focus: Python Backend (FastAPI), Distributed Systems & AI/ML Applications
+- **Static HTML only:** JavaScript-heavy SPAs that require client-side rendering are not yet executed; optional headless Playwright adapter is planned.
+- **`robots.txt` awareness:** Respecting site-level `robots.txt` directives cleanly (configurable opt-in flag) is on the roadmap.
+- **Optional LLM synthesis mode:** Adding an opt-in structured LLM extractor (behind explicit API key flags) alongside the default deterministic mode.
+- **Distributed rate limiting:** In-memory rate limiting works per worker/instance; multi-region production deployments should back it with Redis/Upstash.
+
+---
+
+## Contributing, Security & License
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
+- Released under the [MIT License](LICENSE).
