@@ -2,6 +2,12 @@
 
 All notable changes to Agentic Web Scout are documented in this file.
 
+## [0.2.1] - 2026-12-31
+
+### Fixed & Added
+- Changed `[tool.vercel].entrypoint` in `pyproject.toml` from `"api/index.py:app"` to dotted module syntax `"api.index:app"` to fix Vercel Python runtime invocation.
+- Captured real UI screenshots (`docs/assets/01-demo-ui.png`, `02-demo-result.png`, `03-swagger-docs.png`) and embedded a **Screenshots** gallery in `README.md`.
+
 ## [0.2.0] - 2026-12-30
 
 ### Security & Reliability
