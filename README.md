@@ -17,6 +17,22 @@
 
 ---
 
+## Screenshots
+
+| Demo UI (`/demo`) | Live Extraction & Step Trace |
+| :---: | :---: |
+| ![Agentic Web Scout Demo UI](docs/assets/01-demo-ui.png) | ![Agentic Web Scout execution trace output](docs/assets/02-demo-result.png) |
+
+<div align="center">
+
+| Interactive OpenAPI / Swagger Docs (`/docs`) |
+| :---: |
+| <img src="docs/assets/03-swagger-docs.png" alt="Agentic Web Scout Swagger UI docs" width="760"> |
+
+</div>
+
+---
+
 ## What It Does
 
 Agentic Web Scout fetches **1–5 public HTTP(S) URLs concurrently**, validates every host and redirect hop against SSRF rules, strips boilerplate HTML chrome, and returns deterministic, schema-validated JSON containing emails, pricing mentions, high-signal links, and ranked domain keywords—with **no paid LLM API key required**.
