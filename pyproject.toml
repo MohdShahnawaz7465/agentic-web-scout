@@ -7,7 +7,7 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 
 [tool.vercel]
-entrypoint = "api/index.py:app"
+entrypoint = "api.index:app"
 
 [tool.ruff]
 target-version = "py310"
